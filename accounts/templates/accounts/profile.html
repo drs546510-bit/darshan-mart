@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="sidebar-seller text-center">
+        <i class="bi bi-person-circle" style="font-size:4rem; color:var(--dm-primary);"></i>
+        <h5 class="fw-bold mt-2">{{ user.username }}</h5>
+        <p class="text-muted small">{{ user.email }}</p>
+        <span class="status-badge status-placed">{{ user.get_role_display }}</span>
+      </div>
+
+      <div class="sidebar-seller mt-3">
+        <h6 class="fw-bold">Saved Addresses</h6>
+        {% for addr in addresses %}
+        <div class="border rounded p-2 mb-2 small">
+          <strong>{{ addr.full_name }}</strong> {% if addr.is_default %}<span class="badge bg-primary">Default</span>{% endif %}<br>
+          {{ addr.house_no }}, {{ addr.village_town }}, {{ addr.district }} - {{ addr.pincode }}<br>
+          <a href="{% url 'accounts:delete_address' addr.pk %}" class="text-danger">Remove</a>
+        </div>
+        {% empty %}
+        <p class="text-muted small">No addresses saved yet.</p>
+        {% endfor %}
+        <a href="{% url 'accounts:add_address' %}" class="btn btn-outline-secondary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Address</a>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="cart-item-row">
+        <h5 class="fw-bold mb-3">Edit Profile</h5>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ field.label }}</label>
+              {{ field }}
+            </div>
+            {% endfor %}
+          </div>
+          <button type="submit" class="btn-dm-accent border-0">Save Changes</button>
+        </form>
+      </div>
+
+      <div class="cart-item-row mt-3">
+        <h5 class="fw-bold mb-3">Recent Orders</h5>
+        {% for order in recent_orders %}
+        <div class="d-flex justify-content-between border-bottom py-2">
+          <a href="{% url 'orders:order_detail' order.order_id %}">{{ order.order_id }}</a>
+          <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+          <span>₹{{ order.total_amount|intcomma }}</span>
+        </div>
+        {% empty %}
+        <p class="text-muted">No orders yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold">About Darshan Mart</h2>
+    <p class="text-muted">Your one-stop online shopping destination for groceries, electronics, fashion & more.</p>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="stat-card text-center h-100">
+        <i class="bi bi-truck"></i>
+        <h6 class="fw-bold mt-2">Fast Delivery</h6>
+        <p class="text-muted small">Doorstep delivery across Mandya district and beyond.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card text-center h-100">
+        <i class="bi bi-shield-check"></i>
+        <h6 class="fw-bold mt-2">Secure Payments</h6>
+        <p class="text-muted small">Powered by Razorpay & Stripe for safe, encrypted transactions.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card text-center h-100">
+        <i class="bi bi-shop"></i>
+        <h6 class="fw-bold mt-2">Trusted Sellers</h6>
+        <p class="text-muted small">Verified sellers offering quality products at the best prices.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILDER INFO -->
+  <div class="builder-card">
+    <div class="row align-items-center">
+      <div class="col-md-3 text-center">
+        <div class="builder-avatar">DR</div>
+      </div>
+      <div class="col-md-9">
+        <h4 class="fw-bold mb-1">Meet the Builder</h4>
+        <h3 class="fw-bold">{{ builder.name }}</h3>
+        <p class="mb-1"><i class="bi bi-geo-alt-fill"></i> {{ builder.village }}, {{ builder.taluk }}, {{ builder.district }}</p>
+        <p class="mb-1"><i class="bi bi-mortarboard-fill"></i> {{ builder.education }}</p>
+        <p class="mb-0"><i class="bi bi-building"></i> {{ builder.college }}</p>
+        <p class="mt-3 mb-0" style="opacity:0.9;">Darshan Mart was designed and developed as an advanced full-stack project, showcasing skills in Python, Django, MySQL, and modern web application architecture — built with the vision of creating a real-world, production-grade e-commerce experience.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

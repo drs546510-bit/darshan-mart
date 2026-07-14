@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="fw-bold mb-1"><i class="bi bi-shield-lock-fill"></i> Admin Dashboard</h3>
+  <p class="text-muted mb-4">Site overview and seller approvals — only visible to staff/admin accounts.</p>
+
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <i class="bi bi-people"></i>
+        <div class="stat-num">{{ stats.total_users }}</div>
+        <div class="text-muted small">Total Users</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <i class="bi bi-shop"></i>
+        <div class="stat-num">{{ stats.total_sellers }}</div>
+        <div class="text-muted small">Sellers</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <i class="bi bi-box-seam"></i>
+        <div class="stat-num">{{ stats.total_products }}</div>
+        <div class="text-muted small">Products Listed</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card text-center">
+        <i class="bi bi-cash-stack"></i>
+        <div class="stat-num">₹{{ stats.total_sales|intcomma }}</div>
+        <div class="text-muted small">Total Sales (Paid)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PENDING SELLER APPROVALS -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">
+      <i class="bi bi-hourglass-split text-warning"></i> Pending Seller Approvals
+      {% if stats.pending_sellers > 0 %}<span class="badge bg-warning text-dark">{{ stats.pending_sellers }}</span>{% endif %}
+    </h5>
+  </div>
+
+  <div class="cart-item-row mb-4">
+    {% for profile in pending_sellers %}
+    <div class="d-flex justify-content-between align-items-center border-bottom py-3 flex-wrap gap-2">
+      <div>
+        <strong>{{ profile.shop_name }}</strong>
+        <p class="mb-0 text-muted small">
+          Owner: {{ profile.user.username }} ({{ profile.user.email }}) ·
+          Pickup: {{ profile.pickup_address|truncatechars:60 }} - {{ profile.pickup_pincode }} ·
+          Registered {{ profile.created_at|naturaltime }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <form method="post" action="{% url 'core:approve_seller' profile.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button>
+        </form>
+        <form method="post" action="{% url 'core:reject_seller' profile.pk %}" onsubmit="return confirm('Reject this seller application? Their account will revert to a regular buyer.');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button>
+        </form>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted mb-0">No pending seller applications right now. 🎉</p>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <!-- APPROVED SELLERS -->
+    <div class="col-md-6">
+      <h5 class="fw-bold mb-3"><i class="bi bi-patch-check-fill text-success"></i> Approved Sellers</h5>
+      <div class="cart-item-row">
+        {% for profile in approved_sellers %}
+        <div class="d-flex justify-content-between border-bottom py-2 small">
+          <span>{{ profile.shop_name }}</span>
+          <span class="text-muted">{{ profile.user.username }}</span>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No approved sellers yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <div class="col-md-6">
+      <h5 class="fw-bold mb-3"><i class="bi bi-receipt"></i> Recent Orders</h5>
+      <div class="cart-item-row">
+        {% for order in recent_orders %}
+        <div class="d-flex justify-content-between border-bottom py-2 small">
+          <span>{{ order.order_id }} — {{ order.buyer.username }}</span>
+          <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        {% empty %}
+        <p class="text-muted mb-0">No orders yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> For deeper management (editing any product, user, or order directly),
+    use the full <a href="/admin/">Django Admin Panel</a>.
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-3">
+      <div class="sidebar-seller">
+        <h6 class="fw-bold mb-3">{{ profile.shop_name }}</h6>
+        <a href="{% url 'sellers:dashboard' %}" class="active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'sellers:product_list' %}"><i class="bi bi-box-seam"></i> My Products</a>
+        <a href="{% url 'sellers:product_add' %}"><i class="bi bi-plus-circle"></i> Add Product</a>
+        <a href="{% url 'sellers:seller_orders' %}"><i class="bi bi-receipt"></i> Orders</a>
+        <a href="{% url 'core:home' %}"><i class="bi bi-arrow-left"></i> Back to Shop</a>
+      </div>
+      {% if not profile.is_approved %}
+      <div class="alert alert-warning mt-3 small">
+        <i class="bi bi-hourglass-split"></i> Your shop is pending admin approval. You can still list products.
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-9">
+      <h4 class="fw-bold mb-3">Welcome back, {{ profile.shop_name }} 👋</h4>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <i class="bi bi-cash-stack"></i>
+            <div class="stat-num">₹{{ total_sales|intcomma }}</div>
+            <div class="text-muted small">Total Sales</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <i class="bi bi-receipt"></i>
+            <div class="stat-num">{{ total_orders }}</div>
+            <div class="text-muted small">Orders</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <i class="bi bi-box-seam"></i>
+            <div class="stat-num">{{ total_products }}</div>
+            <div class="text-muted small">Products Listed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-card text-center">
+            <i class="bi bi-exclamation-triangle"></i>
+            <div class="stat-num">{{ low_stock }}</div>
+            <div class="text-muted small">Low Stock Items</div>
+          </div>
+        </div>
+      </div>
+
+      <h5 class="fw-bold mb-3">Recent Sales</h5>
+      <div class="cart-item-row">
+        <table class="table mb-0">
+          <thead><tr><th>Product</th><th>Order</th><th>Qty</th><th>Amount</th></tr></thead>
+          <tbody>
+          {% for item in recent_items %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td>{{ item.order.order_id }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.subtotal|intcomma }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center">No sales yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

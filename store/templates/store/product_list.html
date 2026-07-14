@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+  <div class="row">
+    <!-- FILTER SIDEBAR -->
+    <div class="col-lg-3 mb-4">
+      <div class="sidebar-seller">
+        <h6 class="fw-bold mb-3">Categories</h6>
+        <a href="{% url 'store:product_list' %}" class="{% if not selected_category %}active{% endif %}">All Products</a>
+        {% for cat in categories %}
+        <a href="?category={{ cat.slug }}" class="{% if selected_category.slug == cat.slug %}active{% endif %}">
+          <i class="bi {{ cat.icon }}"></i> {{ cat.name }}
+        </a>
+        {% endfor %}
+        <hr>
+        <a href="?grocery=1"><i class="bi bi-basket2-fill"></i> Groceries Only</a>
+      </div>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="mb-0">
+          {% if selected_category %}{{ selected_category.name }}{% elif query %}Results for "{{ query }}"{% else %}All Products{% endif %}
+          <span class="text-muted fs-6">({{ page_obj.paginator.count }} items)</span>
+        </h4>
+        <form method="get" class="d-flex align-items-center gap-2">
+          {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+          {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+          <label class="text-muted small mb-0">Sort:</label>
+          <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Latest</option>
+            <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="row g-3">
+        {% for product in page_obj %}
+        <div class="col-6 col-md-4 col-lg-4">
+          {% include 'store/_product_card.html' %}
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="bi bi-inbox" style="font-size:3rem; color:#ccc;"></i>
+          <p class="text-muted mt-3">No products found. Try a different search or category.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- PAGINATION -->
+      {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}">Previous</a></li>
+          {% endif %}
+          <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category.slug }}{% endif %}">Next</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h4 class="fw-bold mb-0">Order {{ order.order_id }}</h4>
+    <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+  </div>
+
+  <!-- TRACKING TIMELINE -->
+  {% if order.status != 'cancelled' %}
+  <div class="cart-item-row mb-4">
+    <div class="tracking-timeline">
+      <div class="tracking-step {% if order.status in 'placed,packed,shipped,out_for_delivery,delivered' %}done{% endif %}">
+        <div class="tracking-dot"><i class="bi bi-check-lg"></i></div>
+        <div class="tracking-label">Order Placed</div>
+      </div>
+      <div class="tracking-line {% if order.status in 'packed,shipped,out_for_delivery,delivered' %}done{% endif %}"></div>
+      <div class="tracking-step {% if order.status in 'packed,shipped,out_for_delivery,delivered' %}done{% endif %}">
+        <div class="tracking-dot"><i class="bi bi-box-seam"></i></div>
+        <div class="tracking-label">Packed</div>
+      </div>
+      <div class="tracking-line {% if order.status in 'shipped,out_for_delivery,delivered' %}done{% endif %}"></div>
+      <div class="tracking-step {% if order.status in 'shipped,out_for_delivery,delivered' %}done{% endif %}">
+        <div class="tracking-dot"><i class="bi bi-truck"></i></div>
+        <div class="tracking-label">Shipped</div>
+      </div>
+      <div class="tracking-line {% if order.status in 'out_for_delivery,delivered' %}done{% endif %}"></div>
+      <div class="tracking-step {% if order.status in 'out_for_delivery,delivered' %}done{% endif %}">
+        <div class="tracking-dot"><i class="bi bi-geo-alt"></i></div>
+        <div class="tracking-label">Out for Delivery</div>
+      </div>
+      <div class="tracking-line {% if order.status == 'delivered' %}done{% endif %}"></div>
+      <div class="tracking-step {% if order.status == 'delivered' %}done{% endif %}">
+        <div class="tracking-dot"><i class="bi bi-house-check"></i></div>
+        <div class="tracking-label">Delivered</div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-danger mb-4"><i class="bi bi-x-circle-fill"></i> This order was cancelled.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-md-8">
+      {% for item in order.items.all %}
+      <div class="cart-item-row d-flex justify-content-between">
+        <div>
+          <strong>{{ item.product_name }}</strong>
+          <p class="mb-0 text-muted small">Qty: {{ item.quantity }} × ₹{{ item.price|intcomma }}</p>
+        </div>
+        <div class="fw-bold">₹{{ item.subtotal|intcomma }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      <div class="order-summary-card">
+        <h6 class="fw-bold">Delivery Address</h6>
+        {% if order.address %}
+        <p class="text-muted small">{{ order.address.full_name }}<br>{{ order.address.house_no }}, {{ order.address.village_town }}<br>{{ order.address.district }} - {{ order.address.pincode }}</p>
+        {% endif %}
+        <hr>
+        <h6 class="fw-bold">Payment</h6>
+        <p class="text-muted small">{{ order.get_payment_method_display }} — {% if order.is_paid %}<span class="text-success">Paid</span>{% else %}<span class="text-warning">Pending</span>{% endif %}</p>
+        <hr>
+        <div class="d-flex justify-content-between fw-bold fs-5"><span>Total</span><span>₹{{ order.total_amount|intcomma }}</span></div>
+        {% if order.status == 'placed' or order.status == 'pending' or order.status == 'packed' %}
+        <a href="{% url 'orders:cancel_order' order.order_id %}" class="btn btn-outline-danger btn-sm w-100 mt-3" onclick="return confirm('Cancel this order?')">Cancel Order</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
